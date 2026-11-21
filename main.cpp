@@ -73,6 +73,7 @@ int main() {
                 std::cout << "Duration (days) : ";
                 std::cin >> Rent_Duration;
                 building_1.push_back(Room(Rent_Duration));
+                std::cout << "Duration (days) : ";
             }
         }
 
