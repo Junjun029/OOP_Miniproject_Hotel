@@ -1,83 +1,188 @@
-// Building manager
+/* Hotel Manager
+ * K = 69
+ * rate = 6900
+ * rate 2 = 13800
+ * max = 8
+ */
 
 #include <iostream>
+#include <limits>
+#include <memory>
+#include <string>
 #include <vector>
 
-class Room {
-    bool isRented;
-    double rentDuration;
+class room {
+    int Room_Number;
 public:
-    Room(double RD) : rentDuration(RD) , isRented(true) {
-    }
+    virtual ~room() = default;
 
-    virtual ~Room() = default;
-
-    double getRentDuration() {
-        if (rentDuration < 0.0) {
-            return 0.0;
-        }else {
-            return rentDuration;
+    void Set_Room_Number(int Room_Index) {
+        if (Room_Index > 0) {
+            Room_Number = Room_Index;
         }
     }
 
-    virtual double Rent_Fee() {
-        return getRentDuration() * 50000.0;
+    int Get_Room_Number() const {
+        return Room_Number;
+    }
+
+    virtual int cost(int units) const {
+
     }
 };
 
-class Office_Room : public Room {
+class Standard : public room {
 public:
-    double Rent_Fee() override {
-        return getRentDuration() * 250000.0;
+    Standard(int Room_Index) {
+        Set_Room_Number(Room_Index);
+    }
+    int cost(int units) const override {
+        return units * 6900;
     }
 };
 
-class Dorm_Room : public Room {
+class Suite : public room {
 public:
-    double Rent_Fee() override {
-        return getRentDuration() * 100000.0;
+    Suite(int Room_Index) {
+        Set_Room_Number(Room_Index);
+    }
+    int cost(int units) const override {
+        return units * 13800;
     }
 };
 
-class Conference_Room : public Room {
+class HotelManager {
+    int Standard_Index = 0;
+    int Suite_Index = 0;
+    std::vector<std::unique_ptr<room>> rooms;
 public:
-    double Rent_Fee() override {
-        return getRentDuration() * 500000.0;
+    int addRoom(int Room_Type) {
+        switch (Room_Type) {
+            case 1:
+                Standard_Index += 1;
+                rooms.push_back(std::make_unique<Standard>(Standard_Index));
+                return 1;
+            case 2:
+                Suite_Index += 1;
+                rooms.push_back(std::make_unique<Suite>(Suite_Index));
+                return 2;
+            default:
+                std::cout << "Invalid room type.\n";
+                return -1;
+        }
     }
-};
-
-int main() {
-    std::vector<Room> building_1;
-    std::string choice;
-
-    double Rent_Duration = 0.0;
-
-    while (true) {
-        std::cout << "[1] Rent a room" << std::endl;
-        std::cout << "[2] Pay rent" << std::endl;
-        std::cout << "[3] Room list" << std::endl;
-        std::cout << "[Q] Exit" << std::endl;
-
-        std::getline(std::cin, choice);
-        if (choice == "1") {
-            std::cout << "Room type: " << std::endl;
-            std::cout << "[1] Office Room" << std::endl;
-            std::cout << "[2] Dorm Room" << std::endl;
-            std::cout << "[Q] Conference Room" << std::endl;
-            std::getline(std::cin, choice);
-            if (choice == "1") {
-                std::cout << "Duration (days) : ";
-                std::cin >> Rent_Duration;
-                building_1.push_back(Office_Room(Rent_Duration));
-            }else if (choice == "2") {
-                std::cout << "Duration (days) : ";
-                std::cin >> Rent_Duration;
-                building_1.push_back(Room(Rent_Duration));
-                std::cout << "Duration (days) : ";
+    void removeRoom() {
+    }
+    int showRoomList(int Room_Type) {
+        switch (Room_Type) {
+            case 1:
+                std::cout << "Rented Standard:\n";
+                break;
+            case 2:
+                std::cout << "Rented Suite:\n";
+                break;
+            default:
+                std::cout << "Invalid room type.\n";
+                break;
+        }
+        for (const auto& n_room : rooms) {
+            switch (Room_Type) {
+                case 1:
+                    if (auto* isStandard = dynamic_cast<Standard*>(n_room.get())) {
+                        std::cout << "Room no. " << n_room->Get_Room_Number() << "\n";
+                    }
+                    break;
+                case 2:
+                    if (auto* isSuite = dynamic_cast<Suite*>(n_room.get())) {
+                        std::cout << "Room no. "<< n_room->Get_Room_Number() << "\n";
+                    }
+                    break;
+                default:
+                    std::cout << "Invalid room type.\n";
+                    break;
             }
         }
-
+        return 0;
     }
+    void checkout() {
+    }
+};
 
-    return 0;
+int readInt(const std::string& prompt) {
+    int value;
+    while (true) {
+        std::cout << prompt;
+        if (std::cin >> value) return value;
+        std::cin.clear();
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+        std::cout << "Please enter a number.\n";
+    }
+}
+
+std::string readWord(const std::string& prompt) {
+    std::string s;
+    std::cout << prompt;
+    std::cin >> s;
+    return s;
+}
+
+int main() {
+    HotelManager manager;
+    while (true) {
+        std::cout << "\n=== MENU ===\n"
+                  << "1. Rent a room\n"
+                  << "2. List all rented rooms\n"
+                  << "3. Checkout a room\n"
+                  << "0. Exit\n";
+        int choice = readInt("Choice: ");
+        if (choice == 0) break;
+        switch (choice) {
+            case 1:
+                std::cout << "Choose room type:\n ";
+                std::cout << "1. Standard\n";
+                std::cout << "2. Suite\n";
+                std::cout << "0. Cancel\n";
+                choice = readInt("Choice: ");
+                if (choice == 0) {
+                    choice = -1;
+                    break;
+                }
+                switch (choice) {
+                    case 1:
+                        manager.addRoom(1);
+                        break;
+                    case 2:
+                        manager.addRoom(2);
+                        break;
+                    default:
+                        manager.addRoom(choice);
+                        break;
+                }
+                break;
+            case 2:
+                std::cout << "Choose room type:\n ";
+                std::cout << "1. Standard\n";
+                std::cout << "2. Suite\n";
+                std::cout << "0. Cancel\n";
+                choice = readInt("Choice: ");
+                if (choice == 0) {
+                    choice = -1;
+                    break;
+                }
+                switch (choice) {
+                    case 1:
+                        manager.showRoomList(1);
+                        break;
+                    case 2:
+                        manager.showRoomList(2);
+                        break;
+                    default:
+                        manager.showRoomList(choice);
+                }
+                break;
+            case 3: std::cout << "TODO: choose an item, ask units, print cost\n"; break;
+            default: std::cout << "Unknown choice.\n";
+        }
+    }
+    std::cout << "Bye.\n";
 }
