@@ -3,5 +3,5 @@ project(OOP_Project_2)
 
 set(CMAKE_CXX_STANDARD 20)
 
-add_executable(OOP_Project_2 main_deprecated.cpp
+add_executable(OOP_Project_2
         main.cpp)
